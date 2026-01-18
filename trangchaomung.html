@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Chào mừng</title>
+
+<style>
+:root {
+  --primary-color: #FF4B3A;
+  --text-color: #2D2D2D;
+  --bg-color: #F5F5F8;
+}
+
+/* ===== BODY ===== */
+body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background-color: var(--bg-color);
+}
+
+/* ===== KHUNG FULL MOBILE ===== */
+.iphone-frame {
+  width: 100vw;
+  height: 100dvh;
+  background: white;
+  border-radius: 0;
+  position: relative;
+  overflow: hidden;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  text-align: center;
+  padding-top: calc(60px + env(safe-area-inset-top));
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+
+/* ===== UI (DÙNG CHUNG CHO MỌI KÍCH THƯỚC) ===== */
+.logo-area {
+  width: 150px;
+  height: 150px;
+  background: var(--primary-color);
+  border-radius: 50%;
+  margin-top: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: white;
+  font-size: 50px;
+  font-weight: bold;
+}
+
+.welcome-text { margin-top: 40px; }
+
+.welcome-text h1 {
+  font-size: 32px;
+  color: var(--primary-color);
+  margin: 0;
+}
+
+.table-info {
+  margin-top: 20px;
+  background: #FFF0ED;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 1px dashed var(--primary-color);
+}
+
+.table-info span { font-size: 16px; color: var(--text-color); }
+
+.table-number {
+  font-size: 24px;
+  font-weight: bold;
+  color: var(--primary-color);
+  display: block;
+}
+
+.btn-start {
+  position: absolute;
+  bottom: 80px;
+  width: 80%;
+  background: var(--primary-color);
+  color: white;
+  padding: 20px;
+  border-radius: 30px;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 18px;
+  box-shadow: 0 10px 20px rgba(255, 75, 58, 0.3);
+}
+
+.language {
+  position: absolute;
+  bottom: 30px;
+  color: #888;
+  font-size: 14px;
+}
+
+/* ===== GIẢ LẬP IPHONE TRÊN PC ===== */
+@media (min-width: 420px) {
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #eee;
+  }
+
+  .iphone-frame {
+    width: 393px;
+    height: 852px;
+    border-radius: 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="iphone-frame">
+  <div class="logo-area">G</div>
+
+  <div class="welcome-text">
+    <h1>GREEN GARDEN</h1>
+    <p>Chào mừng quý khách!</p>
+  </div>
+
+  <div class="table-info">
+    <span>Quý khách đang ngồi tại</span>
+    <span class="table-number" id="tableNumber">BÀN SỐ --</span>
+  </div>
+
+  <a href="#" class="btn-start" id="btnMenu">XEM MENU & ĐẶT MÓN</a>
+  <div class="language">Tiếng Việt | English</div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const ban = params.get("ban") || localStorage.getItem("ban") || "--";
+
+  document.getElementById("tableNumber").textContent =
+    `BÀN SỐ ${String(ban).padStart(2, "0")}`;
+
+  localStorage.setItem("ban", ban);
+  document.getElementById("btnMenu").href =
+    `trangmenu.php?ban=${encodeURIComponent(ban)}`;
+</script>
+
+</body>
+</html>

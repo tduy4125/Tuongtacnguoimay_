@@ -1,0 +1,84 @@
+/* app.css - Full mobile + iPhone mockup on desktop */
+
+:root{
+  --primary:#FF4B3A;
+  --bg:#F9F9F9;
+
+  /* chiều cao giỏ nổi (ước lượng) để chừa chỗ */
+  --cart-h: 84px;
+}
+
+/* 1) Full height base */
+html, body { height: 100%; }
+
+/* 2) Body base */
+body{
+  margin: 0;
+  font-family: 'Inter', system-ui, Arial, sans-serif;
+  background: #eee; /* desktop bg */
+}
+
+/* 3) Khung app chung: mặc định FULL màn hình (mobile) */
+.app{
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  position: relative;              /* ✅ để cart absolute bám theo khung */
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 4) Khi xem trên PC: giả lập iPhone */
+@media (min-width: 420px){
+  body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background: #eee;
+  }
+  .app{
+    width: 393px;
+    height: 852px;
+    border-radius: 40px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.12);
+  }
+}
+
+/* 5) Tiện ích */
+a, button{ -webkit-tap-highlight-color: transparent; }
+
+/* vùng cuộn nội dung */
+.scroll-content{
+  overflow-y: auto;
+  flex: 1;
+  padding: 0 20px calc(var(--cart-h) + 24px); /* ✅ chừa chỗ giỏ + khoảng thở */
+}
+
+/* ✅ Giỏ nổi: bám đáy KHUNG .app, không bám đáy trình duyệt */
+.cart-float{
+  position: absolute;  /* 🔥 đổi fixed -> absolute */
+  left: 20px;
+  right: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 999;
+
+  /* nếu bạn muốn đồng bộ style giỏ luôn */
+  background: #333;
+  color: #fff;
+  padding: 15px 25px;
+  border-radius: 30px;
+  display: none;                 /* ẩn mặc định, JS bật */
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+
+/* optional: mượt hơn */
+.scroll-content{ -webkit-overflow-scrolling: touch; }

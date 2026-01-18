@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tạo QR cho bàn</title>
+
+  <!-- Thư viện tạo QR -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .box {
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      margin-bottom: 10px;
+      color: #FF4B3A;
+    }
+
+    input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    input {
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #FF4B3A;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    #qrcode {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .note {
+      margin-top: 15px;
+      font-size: 13px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>TẠO QR BÀN</h2>
+
+  <input
+    type="number"
+    id="ban"
+    placeholder="Nhập số bàn (vd: 5)"
+    min="1"
+  >
+
+  <button onclick="taoQR()">TẠO QR</button>
+
+  <div id="qrcode"></div>
+
+  <div class="note">
+    QR dùng để in và dán lên bàn
+  </div>
+</div>
+
+<script>
+function taoQR() {
+  const soBan = document.getElementById("ban").value.trim();
+
+  if (!soBan) {
+    alert("Vui lòng nhập số bàn");
+    return;
+  }
+
+  // Gọi backend kiểm tra DB và lấy link QR
+  fetch(`get_qr.php?ban=${soBan}`)
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) {
+        alert("❌ Không tìm thấy bàn trong database");
+        return;
+      }
+
+      // Xóa QR cũ
+      document.getElementById("qrcode").innerHTML = "";
+
+      // Tạo QR mới
+      new QRCode(document.getElementById("qrcode"), {
+        text: data.link,
+        width: 200,
+        height: 200
+      });
+    })
+    .catch(() => {
+      alert("Lỗi kết nối server");
+    });
+}
+</script>
+
+</body>
+</html>

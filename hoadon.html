@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hóa đơn tạm tính</title>
+
+<style>
+:root{--primary:#FF4B3A}
+body{margin:0;font-family:Arial;background:#eee;display:flex;justify-content:center;padding:20px}
+.iphone{width:390px;min-height:820px;background:#f9f9f9;border-radius:35px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.15);display:flex;flex-direction:column}
+.header{padding:55px 20px 20px;background:#fff;text-align:center;font-weight:800;font-size:20px}
+.container{padding:20px;flex:1}
+.paper{background:#fff;border-radius:20px;padding:25px;box-shadow:0 4px 15px rgba(0,0,0,.05)}
+.brand{text-align:center;font-size:22px;font-weight:900}
+.info{text-align:center;font-size:13px;color:#888;margin:10px 0 20px;border-bottom:1px dashed #ddd;padding-bottom:15px}
+.row{display:flex;justify-content:space-between;margin-bottom:14px;font-size:15px}
+.qty{color:#888}
+.divider{border-top:1px dashed #ddd;margin:18px 0}
+.total{font-weight:900;font-size:18px}
+.total span:last-child{color:var(--primary);font-size:24px}
+.empty{text-align:center;color:#888;margin:20px 0}
+.footer{padding:20px;background:#fff}
+.btn{width:100%;padding:18px;border:none;border-radius:18px;background:#333;color:#fff;font-size:16px;font-weight:700}
+.btn:disabled{opacity:.5}
+</style>
+</head>
+
+<body>
+<div class="iphone">
+
+<div class="header">Vui lòng tới quầy để thanh toán </div>
+
+
+
+</div>
+
+<script>
+/* ===== helpers ===== */
+const vnd = n => (n||0).toLocaleString("vi-VN")+"đ";
+const p2 = n => String(n).padStart(2,"0");
+
+/* ===== bàn ===== */
+const params = new URLSearchParams(location.search);
+const ban = params.get("ban") || localStorage.getItem("ban") || "2";
+localStorage.setItem("ban", ban);
+
+/* ===== thời gian ===== */
+const d=new Date();
+document.getElementById("info").textContent =
+`Bàn ${ban} | ${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} | ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+/* ===== LẤY GIỎ HÀNG (TỰ ĐỘNG DÒ) ===== */
+function getCartSmart(){
+  const keys=[
+    `cart_${ban}`,
+    `cart${ban}`,
+    `cart`,
+    `giohang`,
+    `giohang_${ban}`
+  ];
+  for(const k of keys){
+    try{
+      const d=JSON.parse(localStorage.getItem(k));
+      if(Array.isArray(d)&&d.length) return d;
+    }catch{}
+  }
+  return [];
+}
+
+const cart=getCartSmart();
+const items=document.getElementById("items");
+const empty=document.getElementById("empty");
+const sub=document.getElementById("sub");
+const total=document.getElementById("total");
+const btn=document.getElementById("payBtn");
+
+let sum=0;
+
+if(!cart.length){
+  empty.style.display="block";
+  btn.disabled=true;
+}else{
+  cart.forEach(i=>{
+    const name=i.ten_mon||i.name;
+    const qty=Number(i.so_luong||i.qty||1);
+    const price=Number(i.gia||i.price||0);
+    const line=qty*price;
+    sum+=line;
+    items.innerHTML+=`
+      <div class="row">
+        <span><span class="qty">${qty}x</span> ${name}</span>
+        <b>${vnd(line)}</b>
+      </div>`;
+  });
+}
+
+sub.textContent=vnd(sum);
+total.textContent=vnd(sum);
+
+/* ===== thanh toán ===== */
+btn.onclick=()=>{
+  alert(`✅ Đã gửi yêu cầu thanh toán cho bàn ${ban}`);
+};
+</script>
+
+</body>
+</html>

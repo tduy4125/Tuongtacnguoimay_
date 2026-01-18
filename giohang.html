@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ hàng</title>
+  <link rel="stylesheet" href="app.css">
+  <style>
+  body {
+  margin: 0;
+  font-family: 'Inter', sans-serif;
+  background: #eee;
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  }
+  
+  /* KHUNG IPHONE */
+  .iphone-invoice {
+  width: 393px;
+  height: 852px;
+  background: var(--bg);
+  border-radius: 40px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  
+  padding-bottom: 8px; /* chống cắt đáy */
+  }
+  
+  /* HEADER */
+  .header {
+  padding: 50px 20px 20px;
+  background: #fff;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+  position: relative;
+  flex-shrink: 0;
+  }
+  
+  .back-btn {
+  position: absolute;
+  left: 20px;
+  top: 50px;
+  text-decoration: none;
+  color: #000;
+  font-size: 20px;
+  }
+  
+  /* DANH SÁCH MÓN */
+  .cart-items {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  padding-bottom: 140px; /* chừa chỗ footer */
+  }
+  
+  /* CARD */
+  .cart-card {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 15px;
+  border-radius: 15px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+  
+  .item-info {
+  flex: 1;
+  margin-left: 15px;
+  }
+  
+  .item-name {
+  font-weight: bold;
+  margin: 0;
+  }
+  
+  .item-price {
+  color: var(--primary);
+  font-weight: bold;
+  }
+  
+  /* FOOTER */
+  .summary {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  
+  background: #fff;
+  padding: 20px;
+  padding-bottom: 28px; /* chống cụt góc */
+  
+  border-radius: 25px 25px 0 0;
+  box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+  
+  box-sizing: border-box;
+  }
+  
+  /* NÚT */
+  .order-btn {
+  width: 100%;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 15px;
+  border-radius: 15px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  }
+    </style>
+</head>
+<body>
+
+<div class="iphone-invoice" >
+  <div class="header">
+    <a href="javascript:history.back()" class="back-btn">‹</a>
+    <b id="title">Giỏ hàng - Bàn --</b>
+  </div>
+
+  <div class="cart-items" id="cartList"></div>
+
+  <div class="summary">
+    <div style="display:flex; justify-content:space-between; margin-bottom: 15px; font-weight: bold;">
+      <span>Tổng cộng</span>
+      <span id="totalPrice" style="color:var(--primary); font-size: 20px;">0đ</span>
+    </div>
+    <button class="order-btn" onclick="confirmOrder()">Xác nhận đặt món</button>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const ban = params.get("ban") || "1";
+    document.getElementById("title").innerText = `Giỏ hàng - Bàn ${ban}`;
+
+    function render() {
+      const cart = JSON.parse(localStorage.getItem(`cart_${ban}`) || "[]");
+      const list = document.getElementById("cartList");
+      if (cart.length === 0) {
+        list.innerHTML = "<center style='margin-top:50px; color:#888;'>Giỏ hàng trống</center>";
+        return;
+      }
+      list.innerHTML = cart.map(item => `
+        <div class="cart-card">
+          <div style="font-size: 24px;">🍱</div>
+          <div class="item-info">
+            <p class="item-name">${item.name}</p>
+            <p class="item-price">${item.price.toLocaleString()}đ x ${item.qty}</p>
+          </div>
+        </div>
+      `).join('');
+      
+      const total = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+      document.getElementById("totalPrice").innerText = total.toLocaleString() + "đ";
+    }
+
+    function confirmOrder() {
+    const cart = JSON.parse(localStorage.getItem(`cart_${ban}`) || "[]");
+    if (cart.length === 0) return alert("Chưa có món!");
+  
+    fetch("dongoimon.php?action=create", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ban: ban,
+        items: cart.map(i => ({
+          id: i.id,      // ID món (phải có)
+          qty: i.qty
+        }))
+      })
+    })
+    .then(res => res.json())
+    .then(res => {
+      if (res.success) {
+        localStorage.removeItem(`cart_${ban}`);
+        location.href = `trangthai.html?ban=${ban}`;
+      } else {
+        alert(res.msg || "Lỗi đặt món");
+      }
+    })
+    .catch(() => alert("Không kết nối được server"));
+  }
+
+    render();
+  </script>
+</div>
+</body>
+</html>

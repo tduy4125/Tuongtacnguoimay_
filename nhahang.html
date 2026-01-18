@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Quản lý Nhà hàng</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f2f5; padding: 20px; }
+    .card { background: #fff; padding: 20px; border-radius: 15px; max-width: 500px; margin: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    .btn-status { padding: 15px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; margin-bottom: 10px; width: 100%; background: #eee; }
+    .active { background: #FF4B3A !important; color: #fff; }
+    .item-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f9f9f9; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Quản lý đơn hàng</h2>
+    <select id="banSelect" onchange="loadOrder()" style="width: 100%; padding: 10px; margin-bottom: 20px;">
+      <option value="1">Bàn 1</option>
+      <option value="2">Bàn 2</option>
+      <option value="3">Bàn 3</option>
+    </select>
+
+    <div id="orderContent" style="display: none;">
+      <h3 id="orderIDText">Đơn hàng #--</h3>
+      <div id="itemsWrap"></div>
+      <hr>
+      <p><b>Cập nhật trạng thái:</b></p>
+      <button class="btn-status" id="s1" onclick="updateStatus(1)">1. Tiếp nhận</button>
+      <button class="btn-status" id="s2" onclick="updateStatus(2)">2. Đang chế biến</button>
+      <button class="btn-status" id="s3" onclick="updateStatus(3)">3. Đang giao bàn</button>
+      <button class="btn-status" id="s4" onclick="updateStatus(4)">4. Hoàn tất</button>
+      <button onclick="deleteOrder()" style="background:none; border:none; color:red; cursor:pointer; width:100%; margin-top:20px;">Xóa đơn này</button>
+    </div>
+    <div id="emptyState" style="text-align: center; color: #888;">Bàn này hiện không có đơn.</div>
+  </div>
+
+  <script>
+    function loadOrder() {
+      const ban = document.getElementById("banSelect").value;
+      const order = JSON.parse(localStorage.getItem(`order_data_${ban}`));
+      
+      if (!order) {
+        document.getElementById("orderContent").style.display = "none";
+        document.getElementById("emptyState").style.display = "block";
+        return;
+      }
+
+      document.getElementById("orderContent").style.display = "block";
+      document.getElementById("emptyState").style.display = "none";
+      document.getElementById("orderIDText").innerText = "Đơn hàng #" + order.orderId;
+      
+      document.getElementById("itemsWrap").innerHTML = order.items.map(i => `
+        <div class="item-row"><span>${i.qty}x ${i.name}</span><span>${(i.price*i.qty).toLocaleString()}đ</span></div>
+      `).join('');
+
+      // Highlight nút trạng thái
+      const status = localStorage.getItem(`orderStatus_${ban}`) || "1";
+      document.querySelectorAll(".btn-status").forEach(btn => btn.classList.remove("active"));
+      document.getElementById("s" + status).classList.add("active");
+    }
+
+    function updateStatus(newStatus) {
+      const ban = document.getElementById("banSelect").value;
+      const now = Date.now();
+
+      // CẬP NHẬT CÁC KEY CHO KHÁCH THẤY
+      localStorage.setItem(`orderStatus_${ban}`, newStatus);
+      
+      let times = JSON.parse(localStorage.getItem(`orderTimes_${ban}`) || "{}");
+      times["s" + newStatus] = now;
+      localStorage.setItem(`orderTimes_${ban}`, JSON.stringify(times));
+
+      // Cập nhật bản sao admin
+      let order = JSON.parse(localStorage.getItem(`order_data_${ban}`));
+      if(order) {
+        order.status = newStatus;
+        localStorage.setItem(`order_data_${ban}`, JSON.stringify(order));
+      }
+      loadOrder();
+    }
+
+    function deleteOrder() {
+      const ban = document.getElementById("banSelect").value;
+      if(confirm("Xóa đơn bàn này?")) {
+        localStorage.removeItem(`orderId_${ban}`);
+        localStorage.removeItem(`order_data_${ban}`);
+        loadOrder();
+      }
+    }
+
+    setInterval(loadOrder, 2000); // Tự động cập nhật mỗi 2 giây
+    loadOrder();
+  </script>
+</body>
+</html>
